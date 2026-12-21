@@ -26,9 +26,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
-
       - name: SDK lisanslarini kabul et
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
