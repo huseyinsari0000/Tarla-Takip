@@ -29,7 +29,13 @@ jobs:
       - name: Android SDK kur
         uses: android-actions/setup-android@v3
 
-      - name: Capacitor projesini hazırla
+      - name: SDK lisanslarini kabul et
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Capacitor projesini hazirla
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -40,12 +46,14 @@ jobs:
           npx cap sync android
 
       - name: APK derle (Debug)
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: APK dosyasını Artifact olarak yükle
+      - name: APK dosyasini Artifact olarak yukle
         uses: actions/upload-artifact@v4
         with:
           name: TarlaTakip-APK
