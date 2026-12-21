@@ -1,61 +1,52 @@
-name: Build APK
+name: Build Tarla Takip APK (Manuel)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Node.js kur
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: 20
 
-      - name: Setup Java
+      - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: 17
 
-      - name: Setup Android SDK
+      - name: Android SDK kur
         uses: android-actions/setup-android@v3
 
-      - name: Prepare web folder
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-
-      - name: Setup Capacitor Android
+      - name: Capacitor projesini hazırla
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.ibrahm1.tarlatakip",
-            "appName": "Tarla Takip",
-            "webDir": "www"
-          }
-          EOF
+          npx cap init "TarlaTakip" "com.tarla.takip" --web-dir www
+          mkdir -p www
+          cp index.html www/index.html
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: APK derle (Debug)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: APK dosyasını Artifact olarak yükle
         uses: actions/upload-artifact@v4
         with:
-          name: tarla-takip-apk
+          name: TarlaTakip-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
