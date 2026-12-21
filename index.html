@@ -6,180 +6,275 @@
   <title>Tarla Takip</title>
   <style>
     :root {
-      --bg: #0f1713;
-      --card: #18241d;
-      --accent: #3ea66b;
-      --text: #eef5f0;
-      --muted: #9eb3a5;
-      --border: #2a3d32;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #ef4444;
+      --amber: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 84px; }
-    h1 { font-size: 20px; margin: 0 0 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #101914; color: var(--text); font-size: 14px; }
-    button { background: var(--accent); color: #08120c; font-weight: 700; border: none; cursor: pointer; }
-    button.sec { background: #24362c; color: var(--text); border: 1px solid var(--border); }
-    .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: #121c16; border-top: 1px solid var(--border); }
-    .nav button { background: none; color: var(--muted); border-radius: 0; padding: 12px 6px; font-size: 13px; }
-    .nav button.active { color: var(--accent); border-top: 2px solid var(--accent); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 60px;
+    }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    h1 { font-size: 22px; color: var(--green); }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid #334155;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 15px;
+    }
+    button {
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    button:active { background: var(--green-dark); }
+    .btn-small {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      margin: 0;
+    }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-secondary { background: var(--card-light); color: var(--text); }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .badge {
+      background: #14532d;
+      color: #86efac;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .stat-box b { display: block; font-size: 15px; color: var(--amber); margin-top: 2px; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .empty { color: var(--muted); text-align: center; font-size: 14px; padding: 12px 0; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <h1 id="title">Tarla Takip</h1>
-  <div id="view"></div>
 
-  <nav class="nav">
-    <button id="tab-fields" class="active" onclick="setTab('fields')">Tarlalar</button>
-    <button id="tab-calc" onclick="setTab('calc')">Hesapla</button>
-    <button id="tab-backup" onclick="setTab('backup')">Yedek</button>
-  </nav>
+  <h1>🌾 Tarla Takip</h1>
+  <div class="subtitle">Taban gübresi, tohum, su ve üre kayıtları (İnternetsiz çalışır)</div>
+
+  <!-- Yeni Tarla Ekleme -->
+  <div class="card">
+    <h3>Yeni Tarla Ekle</h3>
+    <label>Tarla Adı / Mevki</label>
+    <input id="fieldName" type="text" placeholder="Örn: Kuyu Başı, Yol Kenarı" />
+    <div class="row">
+      <div>
+        <label>Büyüklük</label>
+        <input id="fieldArea" type="number" step="0.1" placeholder="Örn: 30" />
+      </div>
+      <div>
+        <label>Birim</label>
+        <select id="fieldUnit">
+          <option value="Dekar (1.000 m²)">Dekar (1.000 m²)</option>
+          <option value="Konya Dönümü (2.500 m²)">Konya Dönümü (2.500 m²)</option>
+        </select>
+      </div>
+    </div>
+    <label>Ekili Ürün</label>
+    <input id="fieldCrop" type="text" placeholder="Örn: Mısır, Buğday, Şeker Pancarı" />
+    <button onclick="addField()">+ Tarlayı Kaydet</button>
+  </div>
+
+  <!-- Tarla Listesi -->
+  <div id="fieldList"></div>
 
   <script>
-    const KEY = "tarla_takip_v1";
-    let state = JSON.parse(localStorage.getItem(KEY) || '{"fields":[],"logs":[]}');
-    let tab = "fields";
+    const STORAGE_KEY = "tarla_takip_data_v1";
+    let fields = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fields));
       render();
     }
 
-    function setTab(next) {
-      tab = next;
-      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + next).classList.add("active");
-      render();
-    }
+    function addField() {
+      const name = document.getElementById("fieldName").value.trim();
+      const area = parseFloat(document.getElementById("fieldArea").value) || 0;
+      const unit = document.getElementById("fieldUnit").value;
+      const crop = document.getElementById("fieldCrop").value.trim() || "Belirtilmedi";
 
-    function addField(e) {
-      e.preventDefault();
-      const f = e.target;
-      state.fields.push({
-        id: Date.now().toString(),
-        name: f.name.value.trim(),
-        area: Number(f.area.value),
-        unit: f.unit.value,
-        crop: f.crop.value.trim()
+      if (!name || area <= 0) {
+        alert("Lütfen tarla adını ve büyüklüğünü gir.");
+        return;
+      }
+
+      fields.unshift({
+        id: Date.now(),
+        name,
+        area,
+        unit,
+        crop,
+        logs: []
       });
-      f.reset();
-      save();
+
+      document.getElementById("fieldName").value = "";
+      document.getElementById("fieldArea").value = "";
+      document.getElementById("fieldCrop").value = "";
+      saveData();
     }
 
-    function addLog(e) {
-      e.preventDefault();
-      const f = e.target;
-      state.logs.unshift({
-        id: Date.now().toString(),
-        fieldId: f.fieldId.value,
-        type: f.type.value,
-        amount: Number(f.amount.value),
-        note: f.note.value.trim(),
-        date: new Date().toLocaleDateString("tr-TR")
+    function deleteField(id) {
+      if (!confirm("Bu tarlayı ve tüm kayıtlarını silmek istediğine emin misin?")) return;
+      fields = fields.filter(f => f.id !== id);
+      saveData();
+    }
+
+    function addLog(fieldId) {
+      const type = document.getElementById(`type-${fieldId}`).value;
+      const amount = parseFloat(document.getElementById(`amount-${fieldId}`).value) || 0;
+      const note = document.getElementById(`note-${fieldId}`).value.trim();
+      const date = document.getElementById(`date-${fieldId}`).value || new Date().toISOString().slice(0, 10);
+
+      if (amount <= 0) {
+        alert("Lütfen geçerli bir miktar gir.");
+        return;
+      }
+
+      const field = fields.find(f => f.id === fieldId);
+      if (!field) return;
+
+      field.logs.unshift({
+        id: Date.now(),
+        type,
+        amount,
+        note,
+        date
       });
-      f.reset();
-      save();
+
+      saveData();
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "tarla-takip-yedek.json";
-      a.click();
+    function deleteLog(fieldId, logId) {
+      const field = fields.find(f => f.id === fieldId);
+      if (!field) return;
+      field.logs = field.logs.filter(l => l.id !== logId);
+      saveData();
     }
 
-    function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        state = JSON.parse(r.result);
-        save();
-      };
-      r.readAsText(file);
+    function calcTotals(logs) {
+      const t = { "Taban Gübresi": 0, "Tohum": 0, "Su (Saat)": 0, "Üre / Üst Gübre": 0 };
+      logs.forEach(l => {
+        if (t[l.type] !== undefined) t[l.type] += l.amount;
+      });
+      return t;
     }
 
     function render() {
-      const v = document.getElementById("view");
-      if (tab === "fields") {
-        const totalArea = state.fields.reduce((s, x) => s + x.area, 0);
-        v.innerHTML = `
-          <div class="card row">
-            <div><div class="muted">Tarla Sayısı</div><b>${state.fields.length}</b></div>
-            <div><div class="muted">Toplam Alan</div><b>${totalArea} birim</b></div>
-          </div>
-          <form class="card" onsubmit="addField(event)">
-            <div class="grid">
-              <input name="name" placeholder="Tarla adı (ör. Yazıbelen 1)" required />
-              <input name="crop" placeholder="Ürün (Mısır, Pancar)" required />
-              <input name="area" type="number" step="0.1" placeholder="Büyüklük" required />
-              <select name="unit">
-                <option value="Konya Dönümü (2500m²)">Konya Dönümü</option>
-                <option value="Dekar (1000m²)">Dekar</option>
-              </select>
-            </div>
-            <button style="margin-top:8px">Tarla Ekle</button>
-          </form>
-          ${state.fields.map(f => {
-            const logs = state.logs.filter(l => l.fieldId === f.id);
-            return `
-              <div class="card">
-                <div class="row"><b>${f.name}</b><span class="muted">${f.crop}</span></div>
-                <div class="muted">${f.area} ${f.unit}</div>
-                ${logs.slice(0, 4).map(l => `<div class="item"><b>${l.type}:</b> ${l.amount} <span class="muted">(${l.date})</span>${l.note ? " - " + l.note : ""}</div>`).join("")}
-              </div>`;
-          }).join("")}
-        `;
-      } else if (tab === "calc") {
-        v.innerHTML = `
-          <form class="card" onsubmit="addLog(event)">
-            <select name="fieldId" required>
-              <option value="">Tarla seç</option>
-              ${state.fields.map(f => `<option value="${f.id}">${f.name}</option>`).join("")}
-            </select>
-            <div class="grid" style="margin-top:8px">
-              <select name="type">
-                <option value="Taban Gübresi">Taban Gübresi</option>
-                <option value="Tohum">Tohum</option>
-                <option value="Sulama (saat/m³)">Sulama</option>
-                <option value="Üre">Üre</option>
-                <option value="Hasat (kg)">Hasat</option>
-              </select>
-              <input name="amount" type="number" step="0.1" placeholder="Toplam miktar" required />
-            </div>
-            <input name="note" placeholder="Not (ör. 2. sulama, nem %14)" style="margin-top:8px" />
-            <button style="margin-top:8px">Kayıt Ekle</button>
-          </form>
-          <div class="card">
-            <b>Dönüm x Miktar Hızlı Hesap</b>
-            <div class="grid" style="margin-top:8px">
-              <input id="cArea" type="number" step="0.1" placeholder="Dönüm / Dekar" oninput="calcOut()" />
-              <input id="cRate" type="number" step="0.1" placeholder="Birim başı kg" oninput="calcOut()" />
-            </div>
-            <div id="cOut" style="margin-top:8px" class="muted">Toplam: 0 kg (0 çuval)</div>
-          </div>
-        `;
-      } else {
-        v.innerHTML = `
-          <div class="card">
-            <button onclick="exportJSON()">JSON Yedek İndir</button>
-            <label class="muted" style="display:block;margin-top:12px">Yedek Geri Yükle</label>
-            <input type="file" accept=".json" onchange="importJSON(event)" style="margin-top:6px" />
-          </div>
-        `;
+      const list = document.getElementById("fieldList");
+      if (fields.length === 0) {
+        list.innerHTML = `<div class="card empty">Henüz tarla eklemedin. Yukarıdan ilk tarlanı ekleyebilirsin.</div>`;
+        return;
       }
-    }
 
-    function calcOut() {
-      const a = Number(document.getElementById("cArea")?.value || 0);
-      const r = Number(document.getElementById("cRate")?.value || 0);
-      const t = a * r;
-      document.getElementById("cOut").textContent = `Toplam: ${t.toFixed(1)} kg (${(t / 50).toFixed(1)} çuval)`;
+      const today = new Date().toISOString().slice(0, 10);
+
+      list.innerHTML = fields.map(f => {
+        const totals = calcTotals(f.logs);
+        const logsHtml = f.logs.map(l => `
+          <div class="log-item">
+            <div>
+              <strong>${l.type}</strong> — ${l.amount} ${l.type === "Su (Saat)" ? "saat" : "kg"}
+              <div style="color:#94a3b8;font-size:12px;">${l.date}${l.note ? " • " + l.note : ""}</div>
+            </div>
+            <button class="btn-small btn-danger" onclick="deleteLog(${f.id}, ${l.id})">Sil</button>
+          </div>
+        `).join("");
+
+        return `
+          <div class="card">
+            <div class="field-header">
+              <div>
+                <h3 style="margin:0;">${f.name}</h3>
+                <div style="color:#94a3b8;font-size:13px;">${f.area} ${f.unit} • ${f.crop}</div>
+              </div>
+              <button class="btn-small btn-danger" onclick="deleteField(${f.id})">Tarla Sil</button>
+            </div>
+
+            <div class="stats">
+              <div class="stat-box">Taban Gübresi<b>${totals["Taban Gübresi"]} kg</b></div>
+              <div class="stat-box">Tohum<b>${totals["Tohum"]} kg</b></div>
+              <div class="stat-box">Verilen Su<b>${totals["Su (Saat)"]} saat</b></div>
+              <div class="stat-box">Üre / Üst Gübre<b>${totals["Üre / Üst Gübre"]} kg</b></div>
+            </div>
+
+            <div style="margin-top:12px; border-top:1px solid #334155; padding-top:10px;">
+              <div class="row">
+                <select id="type-${f.id}">
+                  <option value="Taban Gübresi">Taban Gübresi (kg)</option>
+                  <option value="Tohum">Tohum (kg)</option>
+                  <option value="Su (Saat)">Su (Saat)</option>
+                  <option value="Üre / Üst Gübre">Üre / Üst Gübre (kg)</option>
+                </select>
+                <input id="amount-${f.id}" type="number" step="0.1" placeholder="Miktar" />
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <input id="date-${f.id}" type="date" value="${today}" />
+                <input id="note-${f.id}" type="text" placeholder="Not (örn: DAP, 2. su)" />
+              </div>
+              <button class="btn-secondary" onclick="addLog(${f.id})">+ İşlem Ekle</button>
+            </div>
+
+            ${logsHtml ? `<div style="margin-top:10px;">${logsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
     }
 
     render();
