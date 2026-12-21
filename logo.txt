@@ -1,3 +1,4 @@
-APP_NAME=Tarla Takip
-PACKAGE_ID=com.ibrahm1.tarlatakip
-ICON_STYLE=dark-green-field-grid
+Uygulama Adı: Tarla Takip
+Paket Adı: com.tarla.takip
+Sürüm: 1.0.0
+İkon Notu: İleride özel APK ikonu eklendiğinde 512x512 PNG olarak android/app/src/main/res/mipmap-* klasörlerine bağlanacaktır.
