@@ -1,0 +1,3 @@
+APP_NAME=Tarla Takip
+PACKAGE_ID=com.ibrahm1.tarlatakip
+ICON_STYLE=dark-green-field-grid
